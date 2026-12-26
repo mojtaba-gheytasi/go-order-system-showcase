@@ -97,7 +97,7 @@ func New(
 		DB:                 db,
 		Logger:             logger,
 		Clock:              func() time.Time { return time.Now().UTC() },
-		NewID:              newIDGenerator(logger),
+		NewID:              newID,
 		InventoryConn:      inventoryConn,
 		InventoryTimeout:   applicationConfig.InventoryGRPCTimeout,
 		EventPublisher:     eventPublisher,
@@ -133,17 +133,10 @@ func New(
 	}, nil
 }
 
-func newIDGenerator(logger zerolog.Logger) func() string {
-	return func() string {
-		id, err := uuid.NewV7()
-		if err != nil {
-			logger.Warn().Err(err).Msg("generate uuid v7, falling back to v4")
-
-			return uuid.NewString()
-		}
-
-		return id.String()
-	}
+// NewV7 fails only when reading random bytes fails. A v4 fallback would read
+// them the same way and panic, so there is nothing to fall back to.
+func newID() string {
+	return uuid.Must(uuid.NewV7()).String()
 }
 
 // Start blocks until the server stops. A graceful shutdown returns nil.
