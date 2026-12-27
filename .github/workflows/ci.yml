@@ -1,14 +1,11 @@
 name: CI
 
-# Branches are checked through their pull request, which tests the branch merged
-# into main. A push run on the same branch would test less and double the work.
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
 
-# A newer push to the same ref makes the older run's answer irrelevant.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
